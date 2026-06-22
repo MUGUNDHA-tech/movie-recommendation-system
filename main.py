@@ -2,18 +2,16 @@ import mysql.connector
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-# connect to MySQL
+
 conn = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="Bsnm@2006",
+    password="password",
     database="movie_ml"
 )
 
-# SQL query
 query = "SELECT title, overview, genres FROM movies"
 
-# convert SQL result to pandas dataframe
 movies = pd.read_sql(query, conn)
 
 print(movies.head())

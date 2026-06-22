@@ -4,47 +4,33 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# -------------------------------
-# Page configuration
-# -------------------------------
 st.set_page_config(
     page_title="Movie Recommendation System",
     page_icon="🎬",
     layout="wide"
 )
 
-# -------------------------------
-# Database connection
-# -------------------------------
 conn = mysql.connector.connect(
     host="localhost",
-    user="root",   # use your working username
-    password="Bsnm@2006",   # replace with your real password
+    user="root",
+    password="password",   
     database="movie_ml"
 )
 
-# -------------------------------
-# Load data from MySQL
-# -------------------------------
+
 query = "SELECT title, overview, genres FROM movies"
 movies = pd.read_sql(query, conn)
 
 movies = movies[['title', 'overview', 'genres']]
 movies.dropna(inplace=True)
 
-# Combine text fields
 movies['tags'] = movies['overview'] + " " + movies['genres']
 
-# Vectorization
 tfidf = TfidfVectorizer(max_features=5000, stop_words='english')
 vectors = tfidf.fit_transform(movies['tags']).toarray()
 
-# Similarity calculation
 similarity = cosine_similarity(vectors)
 
-# -------------------------------
-# Recommendation function
-# -------------------------------
 def recommend(movie):
     if movie not in movies['title'].values:
         return []
@@ -65,20 +51,12 @@ def recommend(movie):
     return recommended_movies
 
 
-
-# -------------------------------
-# Main Title
-# -------------------------------
 st.title("🎬 Movie Recommendation System")
 st.markdown("Get similar movie recommendations based on **genre** and **story description**.")
 
-# -------------------------------
-# Movie selection
-# -------------------------------
 movie_list = movies['title'].tolist()
 selected_movie = st.selectbox("Choose a movie", movie_list)
 
-# Show selected movie details
 selected_data = movies[movies['title'] == selected_movie].iloc[0]
 
 st.subheader("📌 Selected Movie Details")
@@ -93,9 +71,7 @@ with col2:
     st.write("**Overview:**")
     st.write(selected_data['overview'])
 
-# -------------------------------
-# Recommendation button
-# -------------------------------
+
 if st.button("🎥 Recommend Movies"):
     results = recommend(selected_movie)
 
